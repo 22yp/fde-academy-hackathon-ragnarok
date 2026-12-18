@@ -262,8 +262,45 @@ $("#ask").onclick = ask;
 const ROLE_LABEL = {claims_executive:"Claims Executive",claims_manager:"Claims Manager",customer:"Customer"};
 function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 
+// ---- conversational layer: greetings / help / thanks / vague input ----
+const KNOWN = ["claim","pay","payable","owe","status","approve","approval","authority","deductible",
+  "depreciation","garage","cashless","intimat","report","tyre","ncb","bonus","phone","aadhaar","mobile",
+  "survey","tow","flatbed","engine","consumable","siu","fax","odometer","spoiler","wording","clause",
+  "rc","registration","digilocker","grievance","complaint","labour","rate","hospital","settle","refer","manager"];
+function greet(){
+  return "I'm LaneSure's claims-desk assistant. I can help you:\n"+
+  "•  work out what a claim pays, and who may approve it\n"+
+  "•  check a claim's status, or how many claims are pending\n"+
+  "•  answer policy-wording questions and cite the exact clause\n"+
+  "•  tell you whether a garage is cashless on any date\n"+
+  "•  mask private details, and decline what a claims desk shouldn't answer\n\n"+
+  "Try: \u201cWork out the payable amount on claim CL-26-0004802\u201d, or \u201cHow soon must a claim be intimated?\u201d";
+}
+function smalltalk(raw){
+  const q = raw.toLowerCase().trim().replace(/[!.?]+$/,"");
+  const words = q.split(/\s+/).filter(Boolean);
+  if(/^(thanks|thank you|thankyou|ty|great|nice|cool|awesome|perfect|ok|okay)$/.test(q))
+    return "You're welcome! Ask me anything else about a claim or a policy rule.";
+  if(/^(hi+|hey+|hello+|yo|namaste|hola|howdy|good (morning|afternoon|evening))$/.test(q))
+    return greet();
+  const meta = ["help","explain","who are you","what are you","what is this","what can you do",
+    "how do you work","what do you do","start","menu","options","guide","hi there","test","testing"];
+  if(meta.includes(q)) return greet();
+  if(words.length<=1 && !/cl-?\d/.test(q) && !KNOWN.some(k=>q.includes(k))) return greet();
+  return null;
+}
+function renderMsg(question, text){
+  $("#examples").style.display="none";
+  $("#out").innerHTML = `<div class="answer"><div class="accent"></div><div class="body">
+    <div class="qrow"><span class="who">${ROLE_LABEL[role]}</span> asked: ${esc(question)}</div>
+    <div class="atext" style="white-space:pre-line">${esc(text)}</div></div></div>`;
+  if($("#speak").checked) speak("I'm the LaneSure claims assistant. Ask me about a claim, a policy rule, or whether a garage is cashless.");
+}
+
 async function ask(){
   const question = ta.value.trim(); if(!question) return;
+  const st = smalltalk(question);
+  if(st){ renderMsg(question, st); return; }
   const uid = $("#uid").value.trim();
   $("#examples").style.display="none";
   $("#out").innerHTML = `<div class="answer"><div class="accent"></div><div class="body">
