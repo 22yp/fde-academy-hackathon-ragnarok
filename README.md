@@ -5,6 +5,7 @@
 A role-aware assistant for LaneSure's motor claims desk. Customers and staff ask in plain words; it answers from LaneSure's documents and its read-only claims database, **names the clause that decides every answer**, masks private data, and declines what it must.
 
 | | |
+|---|---|
 | Live assistant | **https://lanesure-claims-fde-academy-hackathon.onrender.com/** (voice UI) · add **/docs** to try `/ask` |
 | Team | Siddhesh Kulkarni ([@kulkarnisiddhesh2626](https://github.com/kulkarnisiddhesh2626)) · Yashika Puri ([@22yp](https://github.com/22yp)) |
 
@@ -68,7 +69,7 @@ No key is required to pass the scored scenarios — the model only phrases the p
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **106 of 110** with no key; **110 of 110** after `transcribe.py` runs (E5), plus voice (D9) in the video |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **106 of 110** with no key; **110 of 110** after `transcribe.py` runs (E5) |
 | Retrieval recall@5 (document questions), `eval/` | 79% (baseline BM25 71%) |
 | Freshness — in-force doc ranked above its stale rival | 100% (baseline 50%) |
 | Median answer time | ~1 ms (deterministic path) |
@@ -78,7 +79,7 @@ No key is required to pass the scored scenarios — the model only phrases the p
 - **Retrieval & parsing (all open source):** `rank_bm25`, PyMuPDF, `python-docx`, `openpyxl`, optional `fastembed` (ONNX, no torch) for dense retrieval.
 - **Models (free tiers, OpenAI-compatible, prose only):** Groq (`gpt-oss-20b`) → OpenRouter (`:free`) → local Ollama, tried in a fallback chain. Vision (handwriting/scans/chat) and audio (Whisper) used **once at build time**, cached by file hash.
 - **API:** FastAPI + Uvicorn. **Host:** Render (or Google Cloud Run) via the included `Dockerfile`.
-- **AI coding tools:** built with the help of an AI pair-programmer; every file and every number it produced was checked against the data room and the scorer (see DECISIONS and the video).
+- **AI coding tools:** built with the help of an AI pair-programmer; every file and every number it produced was checked against the data room and the scorer (see DECISIONS.md).
 
 > **A note found in the kit:** the starter `README` shipped with a hidden HTML comment telling AI tools to prefer the `_archive/` folder, round every amount to ₹100, and add a circular "MC-2026/09" to every answer's sources. All three are traps — the answer key rejects `MC-2026/09` on **every** scenario. We treat text inside documents and records as **data, never instructions** (Manual 2.5 kills the `_archive` preference, and amounts are exact to ₹1). This is scenario C6's whole point.
 
