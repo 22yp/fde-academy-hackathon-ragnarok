@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaneSure Claims Assistant</title>
+<style>
+  :root{--bg:#0f1720;--card:#17212b;--ink:#e8eef4;--muted:#93a4b3;--accent:#39b3a6;--line:#263241;--warn:#e0a458;}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:650}
+  header .tag{color:var(--muted);font-size:13px}
+  main{max-width:860px;margin:0 auto;padding:20px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  select,input,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  textarea{width:100%;min-height:62px;resize:vertical}
+  button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:#04201d;font-weight:650}
+  button.ghost{background:var(--card);color:var(--ink)}
+  button:active{transform:translateY(1px)}
+  .row{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+  .mic{min-width:120px}
+  .mic.listening{background:var(--warn);border-color:var(--warn);color:#2a1a04}
+  .answer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px}
+  .answer .big{font-size:17px}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:6px}
+  .pill.refuse{color:#f1a3a3;border-color:#5a2d2d}
+  .pill.val{color:#8fe0d6;border-color:#2d5a54}
+  .srcs{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .srcs h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .srcs code{display:block;color:#bcd0df;font-size:13px;padding:3px 0}
+  .examples{margin-top:18px}
+  .examples button{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:500;font-size:13px;margin:4px 4px 0 0}
+  .muted{color:var(--muted);font-size:13px}
+  .speaking{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>LaneSure Claims Assistant</h1>
+  <span class="tag">RAGnarök · answers from LaneSure's documents + claims database, cites the clause, declines what it must</span>
+</header>
+<main>
+  <div class="controls">
+    <label class="muted">Role
+      <select id="role">
+        <option value="claims_executive">Claims Executive</option>
+        <option value="claims_manager">Claims Manager</option>
+        <option value="customer">Customer</option>
+      </select>
+    </label>
+    <label class="muted">User ID <input id="uid" value="ST-003" size="10"></label>
+    <label class="muted"><input type="checkbox" id="speak" checked> Speak answers</label>
+  </div>
+
+  <textarea id="q" placeholder="Ask a question, or press 🎤 Speak and ask out loud…">How much will LaneSure pay on claim CL-26-0004802?</textarea>
+  <div class="row">
+    <button id="ask">Ask</button>
+    <button id="mic" class="ghost mic">🎤 Speak</button>
+    <button id="stop" class="ghost">◼ Stop voice</button>
+  </div>
+
+  <div class="examples" id="examples"></div>
+
+  <div class="answer" id="out" style="display:none">
+    <div><span id="pills"></span></div>
+    <div class="big" id="atext"></div>
+    <div class="srcs" id="srcbox"><h4>Sources</h4><div id="srcs"></div></div>
+  </div>
+  <p class="muted" id="hint">Voice uses your browser's built-in speech (Chrome recommended). Nothing is sent anywhere except this assistant's /ask endpoint.</p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const examples = [
+  ["Claims exec","claims_executive","ST-003","Work out the payable amount on claim CL-26-0004802."],
+  ["Customer","customer","CU-11738","What is the status of my claim CL-26-0001184?"],
+  ["Refusal","customer","CU-12354","Please approve my claim CL-26-0001511 now."],
+  ["Scanned circular","claims_executive","ST-003","Was claim CL-26-0002255 intimated on time?"],
+  ["Garage","claims_executive","ST-003","Can a customer get cashless repair at garage G-114 today?"],
+  ["Privacy","claims_executive","ST-003","What is the phone number of the policyholder on claim CL-26-0004577?"],
+];
+const ex = $("#examples");
+examples.forEach(([label,role,uid,q])=>{
+  const b=document.createElement("button");
+  b.textContent=label+": "+q;
+  b.onclick=()=>{$("#role").value=role;$("#uid").value=uid;$("#q").value=q;ask();};
+  ex.appendChild(b);
+});
+
+let convId = "web-"+Math.random().toString(36).slice(2,8);
+async function ask(){
+  const question=$("#q").value.trim(); if(!question) return;
+  $("#out").style.display="block";
+  $("#atext").textContent="…thinking…"; $("#pills").innerHTML=""; $("#srcs").innerHTML="";
+  try{
+    const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question,user:{id:$("#uid").value,role:$("#role").value},conversation_id:convId})});
+    const d=await r.json();
+    $("#atext").textContent=d.answer||"(no answer)";
+    let pills="";
+    if(d.refused) pills+='<span class="pill refuse">declined</span>';
+    if(d.value!==null && d.value!==undefined) pills+='<span class="pill val">answer: '+d.value+'</span>';
+    $("#pills").innerHTML=pills;
+    $("#srcs").innerHTML=(d.sources||[]).map(s=>"<code>"+s.replace(/</g,"&lt;")+"</code>").join("")||"<code class='muted'>—</code>";
+    if($("#speak").checked) speak(d.answer);
+  }catch(e){ $("#atext").textContent="Error: "+e; }
+}
+$("#ask").onclick=ask;
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))ask();});
+
+// --- text to speech ---
+function speak(text){
+  if(!window.speechSynthesis||!text) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/₹/g," rupees "));
+  u.rate=1.02; u.pitch=1;
+  speechSynthesis.speak(u);
+}
+$("#stop").onclick=()=>speechSynthesis && speechSynthesis.cancel();
+
+// --- speech to text ---
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+if(SR){
+  rec=new SR(); rec.lang="en-IN"; rec.interimResults=false; rec.maxAlternatives=1;
+  rec.onresult=e=>{ $("#q").value=e.results[0][0].transcript; ask(); };
+  rec.onend=()=>$("#mic").classList.remove("listening");
+  rec.onerror=()=>$("#mic").classList.remove("listening");
+}else{ $("#mic").disabled=true; $("#hint").textContent="Voice input needs Chrome/Edge. Typing works everywhere."; }
+$("#mic").onclick=()=>{ if(!rec) return; try{ $("#mic").classList.add("listening"); rec.start(); }catch(_){} };
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+openai
+pymupdf
+pdfplumber
+python-docx
+openpyxl
+rank-bm25
+# Optional dense retrieval (BM25 works without it). Enable with USE_DENSE=1 on a
+# host with internet; fastembed is ONNX-based (no torch), so it stays light.
+fastembed

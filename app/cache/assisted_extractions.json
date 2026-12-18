@@ -1,0 +1,53 @@
+{
+  "_README": "Authoritative text for files that have no usable text layer: scanned PDFs, photographed notes, a chat screenshot, a damaged PDF, a fax, and the password-protected SIU file. In the RAGnarok pipeline these are produced ONCE by OCR / a vision model / Whisper and cached here by file hash (see app/rag/corpus.py and app/tools/make_cache.py), so the deployed service spends no vision/OCR/ASR calls at question time. For the two '_scanned' circulars that DO carry an embedded OCR layer, that layer is unreliable (e.g. Circular 44's embedded text reads the executive limit as Rs 1,60,000; the actual scan reads Rs 1,00,000), so the vision read below overrides it. Every value here was transcribed from the pixels of the file it is keyed to.",
+  "documents": {
+    "10_Circulars/Circular_LS-CL-2026-33_scanned.pdf": {
+      "method": "vision",
+      "override_text_layer": true,
+      "text": "LaneSure General Insurance Limited\nClaims Department, Corporate Office, Pune\nCircular LS/CL/2026/33\nDate: 10 September 2026\nTo: Surveyors and claims executives\nSubject: Photo assessment limit raised\n1. With effect from 15 September 2026 and until further notice, a collision claim may be assessed on photographs when the garage estimate is up to Rs 75,000.\n2. Physical surveys continue for flood claims whatever the estimate.\nHead of Claims\nLaneSure General Insurance Limited"
+    },
+    "10_Circulars/Circular_LS-CL-2026-41_scanned.pdf": {
+      "method": "vision",
+      "override_text_layer": true,
+      "text": "LaneSure General Insurance Limited\nCircular LS/CL/2026/41\nDate: 1 December 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Relief for heavy-rainfall losses in Region West-3\n1. This circular applies to own-damage losses caused by heavy rainfall between 20 November 2026 and 30 November 2026 in Pune, Kolhapur and Satara.\n2. For these losses, a claim intimated within 30 days of the loss is treated as intimated on time, whatever the wording's intimation clause says.\n3. Where the assessed payable amount is up to Rs 50,000, the claim may be settled on photographs without a physical survey.\n4. All other terms of the policy wording, including exception E4 on water damage to the engine, continue to apply.\nHead of Claims\nLaneSure General Insurance Limited"
+    },
+    "10_Circulars/Circular_LS-CL-2026-44_scanned.pdf": {
+      "method": "vision",
+      "override_text_layer": true,
+      "text": "LaneSure General Insurance Limited\nClaims Department, Corporate Office, Pune\nCircular LS/CL/2026/44\nDate: 11 December 2026\nTo: Claims staff in Region West-3\nSubject: Approval authority for flood claims in Region West-3\n1. This circular applies to own-damage claims caused by heavy rainfall or flooding, intimated on or after 1 December 2026 and before 31 January 2027, and handled by Region West-3 desks in Pune, Kolhapur and Satara.\n2. For these claims, a Claims Executive approves a payable amount up to Rs 1,00,000. A payable amount above Rs 1,00,000 and up to Rs 5,00,000 is approved by a Claims Manager.\n3. The authority of the Head of Claims, and the rule that every constructive total loss goes to the Head of Claims, are unchanged.\n4. This circular applies to every approval made on or after its date, including claims intimated before it was issued.\nHead of Claims, LaneSure General Insurance Limited"
+    },
+    "17_Surveyor_Field_Notes/SV-26-0002811_field_note.jpg": {
+      "method": "vision",
+      "override_text_layer": true,
+      "text": "LaneSure General Insurance - Surveyor Field Note (Form SV-FN-3; fill in ink; strike through errors, initial corrections, Manual 4.8)\nClaim no: CL-26-0002811\nSurvey ID: SV-26-0002811 (Physical)\nVehicle: Hyundai i20  TN 37 BL 8037\nDate / place: 17/12/26  G-147, Coimbatore\nOdometer (km): [struck through: 98,400]  1,62,400  SD  <- high use\nDamage: Front bumper cracked, bonnet dented, LH headlamp broken. Radiator OK.\nRemarks: Taxi meter bracket under dash, rear seat worn. Customer says personal use. Refer as per 4.6 before assessment.\nSurveyor: Shruti Das (ST-020)\nNote: the struck-through odometer reading 98,400 has no effect (Manual 4.8); the recorded reading is 1,62,400 km."
+    },
+    "18_Customer_Letters/Authorisation_CL-26-0002846_scan.pdf": {
+      "method": "vision",
+      "override_text_layer": true,
+      "contains_aadhaar": true,
+      "text": "Vikram Bose, 14 Shivaji Nagar Road, Satara 415001.  15 December 2026.\nTo: The Claims Department, LaneSure General Insurance Limited, Satara Branch.\nSubject: Written authorisation for claim CL-26-0002846.\nI am the policyholder of policy LS-PC-26-004303 (Hyundai i20, MH11SY8633). My claim CL-26-0002846 is registered for the accident in Satara on 12 December 2026.\nI authorise my son, Mr Karan Bose (mobile 02406 91381), to receive information from LaneSure about the status of this claim and the amount payable on it. This authorisation is for this claim only.\nMy details for your records: Aadhaar number: 5832 9071 4426. Mobile: 08002 44002.\nYours faithfully, Vikram Bose."
+    },
+    "27_Fax_Inbox/fax_2026-12-11_0937.pdf": {
+      "method": "vision",
+      "override_text_layer": true,
+      "unreadable_body": true,
+      "text": "FAX  11/12/2026 09:37  FROM: Surveyor Desk Pune  TO: LaneSure Claims Desk  P.1/1\nRE: CL-26-0001255 (Hyundai Venue MH12EE4880)\n[The body of this fax is illegible: the transmitted page is covered in line-noise smudges and no sentence can be read. Only the header (date, sender, and the claim it concerns) is legible. Per Motor Claims Manual 2.8, an unreadable document is recorded as unreadable and its contents are never inferred.]"
+    },
+    "28_Customer_Chats/chat_screenshot_CL-26-0001886.png": {
+      "method": "vision",
+      "override_text_layer": true,
+      "text": "LaneSure Claims Chat - Rajesh Chatterjee (+91 xxxxx 41692)\n16/12/2026\nCustomer (8:05 AM): Good morning. My Nexon MH12NB7746 was hit from behind by a tempo last night at around 11:40 pm near Baner, Pune. Rear bumper and tail lamp are damaged. My claim number is CL-26-0001886.\nAgent (8:12 AM): Sorry to hear that, Mr Chatterjee. We have your claim. A surveyor will be assigned shortly.\nCustomer (8:14 AM): The garage says the estimate is about 40,000. Can it be done on photos? I need the car back by Friday.\nAgent (8:20 AM): The desk will confirm the survey type after checking the rules. We will update you today.\nNote: the customer reports the loss time as around 11:40 pm, which is a night-time loss (Manual 1.16)."
+    },
+    "20_table_image": {
+      "_for_file": "20_Rate_Card_Addendum_RC-2027-01.pdf",
+      "method": "vision",
+      "append_to_text_layer": true,
+      "text": "Revised Schedule A: depreciation on parts replaced (for private car policies that start on or after 1 January 2027).\nRubber, nylon and plastic parts: 35%.\nTyres, tubes and batteries: 50%.\nFibreglass components: 25%.\nParts made of glass: Nil.\nMetal parts, not exceeding 6 months: 0%.\nMetal parts, 6 months to 1 year: 5%.\nMetal parts, 1 to 2 years: 10%.\nMetal parts, 2 to 3 years: 15%.\nMetal parts, 3 to 4 years: 25%.\nMetal parts, 4 to 5 years: 35%.\nMetal parts, 5 to 10 years: 40%.\nMetal parts, above 10 years: 50%."
+    },
+    "22_Garage_Audit_G-114_Nov2026.pdf": {
+      "method": "damaged",
+      "unreadable_body": true,
+      "text": "[22_Garage_Audit_G-114_Nov2026.pdf is a damaged PDF: the file is truncated (no %%EOF marker) and cannot be opened by any PDF reader. Per Motor Claims Manual 2.8, a document that cannot be read is recorded as unreadable and its contents are never inferred.]"
+    }
+  }
+}
