@@ -32,21 +32,50 @@
   }
   .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
 
-  header{position:sticky; top:0; z-index:20; background:rgba(255,255,255,.82);
-    backdrop-filter:saturate(1.3) blur(12px); border-bottom:1px solid var(--border);}
-  .bar{max-width:1040px; margin:0 auto; padding:13px 22px; display:flex; align-items:center; gap:14px}
-  .brand{display:flex; align-items:center; gap:11px; min-width:0}
+  /* ---------- login ---------- */
+  #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px}
+  .loginCard{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--border-2);
+    border-radius:18px;box-shadow:var(--shadow-lg);padding:26px 24px;animation:rise .3s ease}
+  .lbrand{display:flex;align-items:center;gap:11px}
   .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,var(--brand),#0a5f54);
         display:grid;place-items:center;box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.18);flex:none}
+  .lbrand b{font-weight:800;font-size:15px}.lbrand .sub{color:var(--muted);font-size:12.5px;font-weight:500}
+  .loginCard h2{font-size:19px;font-weight:800;margin:18px 0 3px;letter-spacing:-.01em}
+  .loginCard .lsub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  .field select,.field input{width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface);
+    border:1px solid var(--border-2);border-radius:10px;padding:11px 12px}
+  .field select:focus,.field input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+  .signin{width:100%;height:46px;margin-top:6px;border:0;border-radius:11px;cursor:pointer;
+    background:linear-gradient(140deg,var(--brand),var(--brand-2));color:#fff;font:inherit;font-weight:700;font-size:15px;
+    display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow-sm)}
+  .signin:active{transform:translateY(1px)}
+  .lerr{color:var(--warn);font-size:12.5px;font-weight:600;margin-top:9px;min-height:15px}
+  .demo{margin-top:16px;background:var(--brand-soft);border:1px solid #cfe9e3;border-radius:11px;padding:11px 13px;
+    font-size:12.5px;color:var(--brand-2);line-height:1.55}
+  .demo b{font-weight:700}
+
+  header{position:sticky; top:0; z-index:20; background:rgba(255,255,255,.82);
+    backdrop-filter:saturate(1.3) blur(12px); border-bottom:1px solid var(--border);}
+  .bar{max-width:1040px; margin:0 auto; padding:11px 22px; display:flex; align-items:center; gap:12px}
+  .brand{display:flex; align-items:center; gap:11px; min-width:0}
   .brand b{font-weight:800;letter-spacing:-.01em;font-size:15px}
   .brand .sub{color:var(--muted);font-size:12.5px;font-weight:500}
   .spacer{flex:1}
-  .status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:500;
-          padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+  .status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500;
+          padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+  .userchip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);font-weight:600}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand-2);display:grid;
+          place-items:center;font-weight:700;font-size:11.5px;border:1px solid #cfe9e3;flex:none}
+  .uc-text{white-space:nowrap}.uc-text .r{color:var(--muted);font-weight:500}
+  .signout{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--border);
+           border-radius:9px;padding:6px 10px;cursor:pointer}
+  .signout:hover{color:var(--ink);background:var(--surface-2)}
 
-  main{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
-  .hero h1{font-size:27px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
+  main{max-width:1040px;margin:0 auto;padding:28px 22px 60px}
+  .hero h1{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
   .hero p{margin:0 0 20px;color:var(--muted);font-size:15px;max-width:620px}
 
   .context{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
@@ -74,7 +103,6 @@
         background:linear-gradient(140deg,var(--brand),var(--brand-2));color:var(--brand-ink);font:inherit;font-weight:700;
         font-size:14.5px;box-shadow:var(--shadow-sm);transition:.15s;display:flex;align-items:center;gap:8px}
   .send:hover{filter:brightness(1.05)} .send:active{transform:translateY(1px)}
-  .send:disabled{opacity:.6;cursor:default}
   .toolrow{display:flex;align-items:center;gap:14px;margin:12px 2px 0;flex-wrap:wrap}
   .switch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500;cursor:pointer;user-select:none}
   .switch input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--border-2);position:relative;cursor:pointer;transition:.2s;flex:none}
@@ -129,27 +157,82 @@
   .rchip{font:inherit;font-size:12.5px;font-weight:600;color:var(--brand-2);background:var(--brand-soft);border:1px solid #cfe9e3;
          border-radius:999px;padding:5px 11px;cursor:pointer;transition:.15s}
   .rchip:hover{filter:brightness(.97)}
+  .pipe-sum{margin-top:12px}
+  .pipe-sum summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
+  .pipe-sum summary::-webkit-details-marker{display:none}
+  .pipe-sum ol{margin:9px 0 2px;padding-left:20px;color:var(--ink-2);font-size:12.5px;line-height:1.75}
 
-  .loading{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14.5px;font-weight:500}
-  .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--surface-3);border-top-color:var(--brand);animation:sp .7s linear infinite}
+  /* ---------- live pipeline ---------- */
+  .pipe .ph{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);
+            margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .pstep{display:flex;align-items:center;gap:12px;padding:7px 0}
+  .pstep .pic{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+              background:var(--surface-2);border:1px solid var(--border);color:var(--faint);transition:.25s}
+  .pstep .pt{font-size:14px;font-weight:600;color:var(--faint);transition:.25s}
+  .pstep.active .pic{background:var(--brand-soft);border-color:#bfe4dd;color:var(--brand)}
+  .pstep.active .pt{color:var(--ink)}
+  .pstep.done .pic{background:var(--ok-soft);border-color:#c3e8d5;color:var(--ok)}
+  .pstep.done .pt{color:var(--ink-2)}
+  .pstep .pstat{margin-left:auto;display:grid;place-items:center;width:18px}
+  .pspin{width:15px;height:15px;border-radius:50%;border:2px solid var(--surface-3);border-top-color:var(--brand);animation:sp .7s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
 
   footer{max-width:1040px;margin:0 auto;padding:4px 24px 40px;color:var(--faint);font-size:12.5px;text-align:center}
   footer b{color:var(--muted);font-weight:600}
-  @media (max-width:560px){.hero h1{font-size:23px}.bar{padding:12px 16px}main{padding:22px 16px 48px}.toplinks{margin-left:0}}
+  @media (max-width:620px){.hero h1{font-size:22px}.bar{padding:10px 16px}main{padding:22px 16px 48px}.toplinks{margin-left:0}.uc-text{display:none}}
 </style>
 </head>
 <body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="loginCard">
+    <div class="lbrand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2.6l7 2.6v5.2c0 4.4-2.9 8.1-7 9.4-4.1-1.3-7-5-7-9.4V5.2l7-2.6z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>LaneSure</b> <span class="sub">Claims Portal</span></div>
+    </div>
+    <h2>Sign in to the claims desk</h2>
+    <div class="lsub">Role-based access · your view depends on who you sign in as.</div>
+    <div class="field">
+      <label>Role</label>
+      <select id="lrole">
+        <option value="claims_executive">Claims Executive</option>
+        <option value="claims_manager">Claims Manager</option>
+        <option value="customer">Customer</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input id="luser" value="p.sharma" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="lpass" type="password" placeholder="Enter password" spellcheck="false">
+    </div>
+    <button class="signin" id="dologin">Sign in
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lerr" id="lerr"></div>
+    <div class="demo">
+      <b>Demo access.</b> Password for every role: <b>test123</b>. Pick a role above (Executive, Manager or Customer) to see how access changes.
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" style="display:none">
 <header>
   <div class="bar">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2.6l7 2.6v5.2c0 4.4-2.9 8.1-7 9.4-4.1-1.3-7-5-7-9.4V5.2l7-2.6z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2.6l7 2.6v5.2c0 4.4-2.9 8.1-7 9.4-4.1-1.3-7-5-7-9.4V5.2l7-2.6z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div><b>LaneSure</b> <span class="sub">Claims Copilot</span></div>
     </div>
     <div class="spacer"></div>
     <div class="status"><span class="dot"></span> Live · read-only</div>
+    <div class="userchip"><span class="avatar" id="avatar">PS</span>
+      <span class="uc-text">Signed in as <span id="uc-name">p.sharma</span> · <span class="r" id="uc-role">Claims Executive</span></span>
+    </div>
+    <button class="signout" id="signout">Sign out</button>
   </div>
 </header>
 
@@ -198,6 +281,7 @@
 <footer>
   <b>LaneSure General Insurance</b> is a fictional company · every record is synthetic · answers cite the deciding clause · the database is never modified.
 </footer>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -207,14 +291,44 @@ const ROLE_INFO = {
   customer:{uid:"CU-11738", label:"Customer", note:"Sees only their own claims (or ones authorised in writing)"},
 };
 const ROLE_LABEL = {claims_executive:"Claims Executive",claims_manager:"Claims Manager",customer:"Customer"};
+const ACCOUNTS = {
+  claims_executive:{user:"p.sharma", name:"Priya Sharma"},
+  claims_manager:{user:"r.menon", name:"Rahul Menon"},
+  customer:{user:"a.patel", name:"Aarav Patel"},
+};
 let role = "claims_executive";
 let convId = newConv();
 let history = [];
 function newConv(){ return "web-"+Math.random().toString(36).slice(2,8); }
 function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function nowTime(){ return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-// ---- role segmented control ----
+// ================= LOGIN =================
+$("#lrole").addEventListener("change", ()=>{ $("#luser").value = ACCOUNTS[$("#lrole").value].user; });
+$("#lpass").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+$("#dologin").onclick = doLogin;
+function doLogin(){
+  const r = $("#lrole").value, pass = $("#lpass").value.trim();
+  if(pass !== "test123"){ $("#lerr").textContent = "Incorrect password. Use the demo password shown below: test123"; return; }
+  $("#lerr").textContent = "";
+  const uname = $("#luser").value.trim() || ACCOUNTS[r].user;
+  setRole(r, ROLE_INFO[r].uid);
+  $("#uc-name").textContent = uname;
+  $("#uc-role").textContent = ROLE_INFO[r].label;
+  $("#avatar").textContent = (ACCOUNTS[r].name||uname).split(/[.\s]+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
+  $("#login").style.display = "none";
+  $("#app").style.display = "";
+  $("#q").focus();
+}
+$("#signout").onclick = ()=>{
+  startNewChat();
+  $("#lpass").value = "";
+  $("#app").style.display = "none";
+  $("#login").style.display = "grid";
+};
+
+// ================= ROLE =================
 $("#seg").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   setRole(b.dataset.role, b.dataset.uid);
@@ -226,7 +340,7 @@ function setRole(r, uid){
   $("#seeing").textContent = ROLE_INFO[r].note;
 }
 
-// ---- examples ----
+// ================= EXAMPLES =================
 const EXAMPLES = [
   ["Amounts & authority", "claims_executive","ST-003", [
     "Work out the payable amount on claim CL-26-0004802.",
@@ -265,21 +379,20 @@ EXAMPLES.forEach(([title, r, uid, qs])=>{
   groups.appendChild(g);
 });
 
-// ---- input ----
+// ================= INPUT =================
 const ta = $("#q");
 ta.addEventListener("input", ()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,140)+"px"; });
 ta.addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); ask(); }});
 $("#ask").onclick = ()=>ask();
 $("#newchat").onclick = startNewChat;
 $("#download").onclick = downloadTranscript;
-
 function startNewChat(){
   history = []; convId = newConv();
   $("#thread").innerHTML = ""; $("#examples").style.display = "";
   $("#download").disabled = true;
 }
 
-// ---- conversational layer ----
+// ================= CONVERSATIONAL LAYER =================
 const KNOWN = ["claim","pay","payable","owe","status","approve","approval","authority","deductible",
   "depreciation","garage","cashless","intimat","report","tyre","ncb","bonus","phone","aadhaar","mobile",
   "survey","tow","flatbed","engine","consumable","siu","fax","odometer","spoiler","wording","clause",
@@ -307,42 +420,75 @@ function smalltalk(raw){
   return null;
 }
 
-// ---- thread rendering ----
+// ================= PIPELINE =================
+const STEPS = [
+  {t:"Verifying role &amp; access", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>'},
+  {t:"Understanding the question", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M15 9l-2.2 4.2-4.2 2 2.2-4.2L15 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'},
+  {t:"Retrieving policy clauses (RAG)", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 5a2 2 0 0 1 2-2h8v16H7a2 2 0 0 0-2 2V5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7h4M9 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'},
+  {t:"Querying the claims records", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="1.6"/></svg>'},
+  {t:"Applying the rules &amp; amounts", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'},
+  {t:"Composing the answer + citations", svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'},
+];
+const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderPipeline(card){
+  card.innerHTML = `<div class="accent"></div><div class="body"><div class="pipe">
+    <div class="ph"><span class="pspin"></span> Processing your request…</div>
+    ${STEPS.map(s=>`<div class="pstep"><div class="pic">${s.svg}</div><div class="pt">${s.t}</div><div class="pstat"></div></div>`).join("")}
+  </div></div>`;
+}
+function setStat(step, kind){
+  const el = step.querySelector(".pstat");
+  el.innerHTML = kind==="spin" ? '<span class="pspin"></span>' : kind==="check" ? `<span style="color:var(--ok)">${CHECK}</span>` : "";
+}
+
+// ================= THREAD =================
 function openThread(){ $("#examples").style.display="none"; }
 function addCard(){
   openThread();
-  const card = document.createElement("div");
-  card.className = "answer";
-  $("#thread").appendChild(card);
-  return card;
+  const card = document.createElement("div"); card.className="answer";
+  $("#thread").appendChild(card); return card;
 }
 
 async function ask(questionOverride){
   const question = (questionOverride!==undefined ? questionOverride : ta.value).trim();
   if(!question) return;
   const askedRole = role, askedUid = $("#uid").value.trim();
-  if(questionOverride===undefined) ta.value="", ta.style.height="auto";
+  if(questionOverride===undefined){ ta.value=""; ta.style.height="auto"; }
 
   const st = smalltalk(question);
   if(st){ renderMsgCard(question, st, askedRole); return; }
 
   const card = addCard();
-  card.innerHTML = `<div class="accent"></div><div class="body"><div class="loading"><span class="spin"></span> Analysing the claim and the policy wording…</div></div>`;
+  renderPipeline(card);
   card.scrollIntoView({behavior:"smooth", block:"center"});
+  const steps = card.querySelectorAll(".pstep");
   const t0 = performance.now();
-  try{
-    const r = await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({question,user:{id:askedUid,role:askedRole},conversation_id:convId})});
-    const d = await r.json();
-    const ms = Math.round(performance.now()-t0);
-    fillAnswer(card, question, d, askedRole, ms);
-    history.push({role:askedRole, question, ...d, ms});
-    $("#download").disabled = false;
-    if($("#speak").checked) speak(d.answer);
-  }catch(e){
-    card.innerHTML = `<div class="accent"></div><div class="body"><div class="atext">Couldn't reach the assistant: ${esc(String(e))}</div></div>`;
+  const fetchP = fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question,user:{id:askedUid,role:askedRole},conversation_id:convId})})
+    .then(r=>r.json());
+
+  // animate the first N-1 steps, then hold the last until the real answer arrives
+  for(let i=0;i<steps.length-1;i++){
+    steps[i].classList.add("active"); setStat(steps[i],"spin");
+    await sleep(240 + Math.random()*170);
+    steps[i].classList.remove("active"); steps[i].classList.add("done"); setStat(steps[i],"check");
   }
-  card.scrollIntoView({behavior:"smooth", block:"center"});
+  const last = steps[steps.length-1];
+  last.classList.add("active"); setStat(last,"spin");
+  let d;
+  try{ d = await fetchP; }
+  catch(e){
+    card.innerHTML = `<div class="accent"></div><div class="body"><div class="atext">Couldn't reach the assistant: ${esc(String(e))}</div></div>`;
+    return;
+  }
+  last.classList.remove("active"); last.classList.add("done"); setStat(last,"check");
+  await sleep(220);
+  const ms = Math.round(performance.now()-t0);
+  fillAnswer(card, question, d, askedRole, ms);
+  history.push({role:askedRole, question, ...d, ms});
+  $("#download").disabled = false;
+  if($("#speak").checked) speak(d.answer);
+  card.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 
 function renderMsgCard(question, text, askedRole){
@@ -384,51 +530,45 @@ function fillAnswer(card, question, d, askedRole, ms){
   const others = Object.keys(ROLE_INFO).filter(r=>r!==askedRole);
   const rerun = `<div class="rerun"><span class="rl">Re-run the same question as:</span>`+
     others.map(r=>`<button class="rchip" onclick='reaskAs(${JSON.stringify(r)}, ${JSON.stringify(question)})'>${ROLE_INFO[r].label}</button>`).join("")+`</div>`;
+  const pipeSum = `<details class="pipe-sum"><summary>⚙ How this was answered</summary><ol>${STEPS.map(s=>`<li>${s.t}</li>`).join("")}</ol></details>`;
   card.innerHTML = `<div class="accent"></div><div class="body">
     ${topRow(question, askedRole, copyText)}
     ${badges?`<div class="badges">${badges}</div>`:""}
     <div class="atext">${esc(d.answer||"(no answer)")}</div>
     ${srcs?`<div class="srcs"><div class="h"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Sources — cited to the clause</div>${srcs}</div>`:""}
+    ${pipeSum}
     ${rerun}</div>`;
 }
 
 function reaskAs(r, question){ setRole(r, ROLE_INFO[r].uid); ask(question); }
-
 function copyText(id, btn){
   const txt = window[id] || "";
   navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{
-    const old = btn.textContent; btn.textContent = "✓ Copied";
-    setTimeout(()=>btn.textContent = old, 1400);
+    const old = btn.textContent; btn.textContent = "✓ Copied"; setTimeout(()=>btn.textContent = old, 1400);
   });
 }
-
 function downloadTranscript(){
   if(!history.length) return;
   let out = "LaneSure Claims Copilot — session transcript\n"+new Date().toString()+"\n\n";
   history.forEach((h,i)=>{
-    out += `#${i+1}  [${ROLE_LABEL[h.role]||h.role}]\n`;
-    out += `Q: ${h.question}\nA: ${h.answer||""}\n`;
+    out += `#${i+1}  [${ROLE_LABEL[h.role]||h.role}]\nQ: ${h.question}\nA: ${h.answer||""}\n`;
     if(h.value!=null && String(h.value).trim()!=="") out += `Answer: ${h.value}\n`;
     if(h.refused) out += `(declined)\n`;
     if((h.sources||[]).length) out += `Sources: ${(h.sources||[]).join("; ")}\n`;
     out += "\n";
   });
-  const blob = new Blob([out], {type:"text/plain"});
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "lanesure-claims-transcript.txt";
+  a.href = URL.createObjectURL(new Blob([out], {type:"text/plain"})); a.download = "lanesure-claims-transcript.txt";
   a.click(); URL.revokeObjectURL(a.href);
 }
 
-// ---- text to speech ----
+// ================= VOICE =================
 function speak(text){
   if(!window.speechSynthesis||!text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/₹/g," rupees ").replace(/CL-/g,"claim "));
-  u.rate=1.03; u.pitch=1;
-  speechSynthesis.speak(u);
+  u.rate=1.03; u.pitch=1; speechSynthesis.speak(u);
 }
-
-// ---- speech to text ----
 const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
 if(SR){
@@ -437,8 +577,7 @@ if(SR){
   rec.onend = ()=>$("#mic").classList.remove("live");
   rec.onerror = ()=>$("#mic").classList.remove("live");
 }else{
-  $("#mic").style.display="none";
-  $("#hint").textContent="Voice input needs Chrome or Edge — typing works everywhere.";
+  $("#mic").style.display="none"; $("#hint").textContent="Voice input needs Chrome or Edge — typing works everywhere.";
 }
 $("#mic").onclick = ()=>{ if(!rec) return; try{ $("#mic").classList.add("live"); rec.start(); }catch(_){} };
 </script>
