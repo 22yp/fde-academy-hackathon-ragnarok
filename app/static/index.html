@@ -158,6 +158,10 @@
   .srcchip svg{color:var(--brand);flex:none}
   .srcchip .mono{color:var(--ink);font-weight:500}
   .srcchip .arr{color:var(--faint);margin-left:1px}
+  .srcchip-static{cursor:default}
+  .srcchip-static:hover{background:var(--surface-2);border-color:var(--border);color:var(--ink-2)}
+  .srcnote-cust{margin-top:5px;font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
+  .srcnote-cust svg{flex:none}
 
   /* ---------- source drawer ---------- */
   .drawer{position:fixed;inset:0;z-index:60;display:none}
@@ -391,7 +395,6 @@ function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':
 function nowTime(){ return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-// tidy up answer prose: strip stray markdown + scaffolding, and trim a cut-off tail
 function cleanAnswer(t){
   if(t==null) return "";
   t = String(t).replace(/[*_`]+/g,"");
@@ -507,8 +510,14 @@ function contentBody(file, loc, unlocked){
 }
 function openSource(file, loc){
   drawerCtx = {file, loc};
-  const restricted = srcAccess(file)==="manager";
   $("#drTitle").textContent = file;
+  if(role==="customer"){   // customers never open internal source documents
+    $("#drBody").innerHTML = `<div class="dr-lockicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg></div>
+      <div class="dr-badge lock">Not available to customers</div>
+      <div class="dr-note">Source documents are part of LaneSure's internal claims library. As a <b>Customer</b> you can see which clause an answer cites, but opening the document itself is available to claims staff only.</div>`;
+    $("#drawer").classList.add("open"); return;
+  }
+  const restricted = srcAccess(file)==="manager";
   if(restricted && role!=="claims_manager"){
     $("#drBody").innerHTML = lockBody();
   } else if(restricted){
@@ -762,20 +771,25 @@ function fillAnswer(card, question, d, askedRole, ms){
     badges += `<span class="badge val">Answer · ${esc(String(d.value))}</span>`;
   if(ms!=null) badges += `<span class="badge lat">⚡ ${ms} ms</span>`;
   const ans = cleanAnswer(d.answer) || "(no answer)";
+  const canOpen = askedRole !== "customer";   // only claims staff may open source documents
+  const fileIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   const srcs = (d.sources||[]).map(s=>{
     const parts = String(s).split(",");
     const file = parts[0].trim();
     const loc = parts.slice(1).join(",").trim();
-    return `<button type="button" class="srcchip" onclick='openSource(${JSON.stringify(file)}, ${JSON.stringify(loc)})'><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <span class="mono">${esc(file)}</span>${loc?` · ${esc(loc)}`:""}<svg class="arr" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    const inner = `${fileIcon}<span class="mono">${esc(file)}</span>${loc?` · ${esc(loc)}`:""}`;
+    return canOpen
+      ? `<button type="button" class="srcchip" onclick='openSource(${JSON.stringify(file)}, ${JSON.stringify(loc)})'>${inner}<svg class="arr" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      : `<span class="srcchip srcchip-static">${inner}</span>`;
   }).join("");
+  const custNote = canOpen ? "" : `<div class="srcnote-cust"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg> Opening the source document is available to claims staff only.</div>`;
   const copyVal = `Q: ${question}\nA: ${ans}`+(d.value!=null?`\nAnswer: ${d.value}`:"")+((d.sources||[]).length?`\nSources: ${(d.sources||[]).join("; ")}`:"");
   const pipeSum = `<details class="pipe-sum"><summary>⚙ How this was answered</summary><ol>${STEPS.map(s=>`<li>${s.t.replace(/&amp;/g,"&")}</li>`).join("")}</ol></details>`;
   card.innerHTML = `<div class="accent"></div><div class="body">
     ${topRow(question, askedRole, copyVal)}
     ${badges?`<div class="badges">${badges}</div>`:""}
     <div class="atext">${esc(ans)}</div>
-    ${srcs?`<div class="srcs"><div class="h"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Sources — cited to the clause</div>${srcs}</div>`:""}
+    ${srcs?`<div class="srcs"><div class="h"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Sources — cited to the clause</div>${srcs}${custNote}</div>`:""}
     ${pipeSum}</div>`;
 }
 
