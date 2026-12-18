@@ -181,6 +181,37 @@
   .dr-meta{margin-top:16px;border-top:1px solid var(--border);padding-top:13px;font-size:12.5px;color:var(--muted);line-height:1.7}
   .dr-meta b{color:var(--ink-2);font-weight:600}
   .dr-lockicon{width:46px;height:46px;border-radius:13px;background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);display:grid;place-items:center;margin-bottom:12px}
+  .dr-rules{margin-top:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:13px 14px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+  .dr-rules .rh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+  .dr-codebox{margin-top:16px;border:1px dashed var(--border-2);border-radius:12px;padding:15px;background:var(--surface-2)}
+  .dr-codebox .cl{font-size:12.5px;color:var(--ink-2);margin-bottom:10px;line-height:1.55}
+  .dr-codebox .hintcode{font-weight:700;color:var(--brand-2)}
+  .dr-coderow{display:flex;gap:8px}
+  .dr-coderow input{flex:1;font:inherit;font-size:14px;font-family:'JetBrains Mono',monospace;border:1px solid var(--border-2);border-radius:9px;padding:9px 11px;background:var(--surface)}
+  .dr-coderow input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+  .dr-coderow button{flex:none;border:0;border-radius:9px;padding:0 15px;background:linear-gradient(140deg,var(--brand),var(--brand-2));color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .dr-codeerr{color:var(--warn);font-size:12px;font-weight:600;margin-top:8px;min-height:14px}
+
+  /* ---------- history (your chats) panel ---------- */
+  .histdrawer{position:fixed;inset:0;z-index:60;display:none}
+  .histdrawer.open{display:block}
+  .hist-panel{position:absolute;top:0;left:0;height:100%;width:min(330px,88vw);background:var(--surface);
+    box-shadow:18px 0 44px rgba(16,24,40,.18);display:flex;flex-direction:column;animation:slideInL .26s cubic-bezier(.4,0,.2,1)}
+  @keyframes slideInL{from{transform:translateX(-100%)}to{transform:none}}
+  .hist-h{font-weight:800;font-size:16px;color:var(--ink)}
+  .hist-actions{padding:14px 16px 6px}
+  .hist-new{width:100%;border:1px solid var(--border-2);background:var(--surface-2);border-radius:10px;padding:10px;font:inherit;font-weight:700;
+            font-size:13.5px;color:var(--brand-2);cursor:pointer;transition:.14s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .hist-new:hover{background:var(--brand-soft);border-color:#cfe9e3}
+  .hist-list{padding:8px 16px 20px;overflow:auto;flex:1}
+  .hist-empty{color:var(--faint);font-size:13px;text-align:center;padding:30px 10px;line-height:1.6}
+  .hist-item{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:11px;
+             padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:.14s;font:inherit}
+  .hist-item:hover{border-color:#bfe4dd;background:var(--brand-soft)}
+  .hist-item.cur{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-ring)}
+  .hist-item .ht{font-size:13px;font-weight:600;color:var(--ink);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .hist-item .hm{font-size:11px;color:var(--muted);margin-top:7px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .hist-item .hrole{font-weight:600;color:var(--brand-2);background:var(--brand-soft);border:1px solid #cfe9e3;border-radius:999px;padding:1px 7px}
 
   .pipe-sum{margin-top:14px;border-top:1px dashed var(--border);padding-top:12px}
   .pipe-sum summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
@@ -295,6 +326,7 @@
     <label class="switch"><input type="checkbox" id="speak" checked> Speak answers aloud</label>
     <span class="hintlink" id="hint">Voice works best in Chrome.</span>
     <div class="toplinks">
+      <button class="linkbtn" id="histbtn" title="Your previous chats">🕘 Chats</button>
       <button class="linkbtn" id="newchat" title="Clear the conversation">＋ New chat</button>
       <button class="linkbtn" id="download" disabled title="Download this conversation">⤓ Transcript</button>
     </div>
@@ -325,6 +357,21 @@
     <div class="drawer-body" id="drBody"></div>
   </aside>
 </div>
+
+<div id="histdrawer" class="histdrawer" aria-hidden="true">
+  <div class="drawer-ov" id="histOv"></div>
+  <aside class="hist-panel" role="dialog" aria-label="Your chats">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">Claims portal</div>
+        <div class="hist-h">Your chats</div>
+      </div>
+      <button class="drawer-x" id="histClose" aria-label="Close">✕</button>
+    </div>
+    <div class="hist-actions"><button class="hist-new" id="histNew">＋ Start a new chat</button></div>
+    <div class="hist-list" id="histList"></div>
+  </aside>
+</div>
 </div>
 
 <script>
@@ -351,8 +398,8 @@ function cleanAnswer(t){
   t = t.replace(/^\s*(answer\s*\(plain english\)|final answer|answer|response)\s*:\s*/i,"");
   t = t.replace(/\bclause referenced\s*:\s*/ig,"Clause: ");
   t = t.replace(/\s+/g," ").trim();
-  if(t && !/[.!?)”"']$/.test(t)){            // looks truncated mid-sentence
-    let cut = -1;                            // last sentence end: punctuation then a space (ignores decimals like 12.1)
+  if(t && !/[.!?)”"']$/.test(t)){
+    let cut = -1;
     for(let i=0;i<t.length-1;i++){ if(/[.!?]/.test(t[i]) && /\s/.test(t[i+1])) cut=i; }
     if(cut > 40) t = t.slice(0, cut+1).trim();
   }
@@ -379,6 +426,8 @@ function doLogin(){
   $("#q").focus();
 }
 $("#signout").onclick = ()=>{
+  saveCurrentSession();
+  history = []; curSessionId = null;
   $("#lpass").value = "";
   $("#app").style.display = "none";
   $("#login").style.display = "grid";
@@ -392,7 +441,6 @@ function applyIdentity(r, uid){
 }
 
 // ================= SOURCE DRAWER (role-gated document preview) =================
-// Only internal SIU material is restricted; everything else is readable by any role.
 function srcAccess(file){ return /siu|case[_ -]?note|case[_ -]?summ|investigation/i.test(file) ? "manager" : "all"; }
 const SOURCE_NOTES = {
   "private_car_v5":"Current private-car policy wording (v5) — the latest depreciation schedule and the consumables cap.",
@@ -417,29 +465,120 @@ function srcNote(file){
   if(/\.docx$/i.test(file)) return "Internal procedure document cited for this answer.";
   return "LaneSure source document cited for this answer.";
 }
-function openSource(file, loc){
+const SOURCE_RULES = {
+  "private_car_v4":["Settlement (C8): payable = assessed loss − depreciation (Schedule A) − deductibles, capped at the IDV.","Constructive total loss when damage reaches 75% of IDV.","Own-damage claim must be intimated within 48 hours of the loss (F1).","No Claim Bonus is lost in full after a paid claim (G2)."],
+  "private_car_v5":["Current wording. Plastic parts are depreciated at 40%.","The Consumables add-on is capped at ₹5,000 per claim (C4A).","Intimation within 48 hours of the loss (F1)."],
+  "private_car_v3":["Older wording. The intimation window here is 7 days (F1).","No Claim Bonus is lost in full after a paid claim (G2)."],
+  "addon_covers":["Nil Depreciation does NOT cover tyres, tubes or batteries — still 50% under Schedule A (N2).","Engine Protect sets no rupee cap on water damage to the engine; wording prevails over the manual (P1)."],
+  "motor_claims_manual":["Cashless garage network and the labour rate card (base rate × city-tier multiplier).","A lost RC is accepted via DigiLocker (3.4).","Grievance process and escalation path."],
+  "claims_desk_sop":["The desk must update the customer at least every 48 hours while a claim is open (6).","Approval authority limits by role; SIU findings restricted to managers (10.3).","A proposed 24-hour cadence is a tracked change only — not in force."],
+  "labour_rate":["Allowed labour = base rate per operation × the garage's city-tier multiplier."],
+  "rate_tables":["Depreciation by material and age — e.g. fibreglass 30%, tyres 50%."],
+  "rate_card_addendum":["Effective 1 January 2027: plastic parts are depreciated at 35%."],
+  "siu":["Internal fraud-review case note on a single claim.","Holds the SIU's recommendation (accept / refer / reject) and the grounds.","Never shown to a customer — claims managers only."],
+};
+function srcRules(file){ const f=file.toLowerCase(); for(const k in SOURCE_RULES){ if(f.includes(k)) return SOURCE_RULES[k]; } return null; }
+const SIU_CODE = "LANE-SIU-2026";
+let drawerCtx = {file:"", loc:""};
+
+function lockBody(){
+  return `<div class="dr-lockicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg></div>
+    <div class="dr-badge lock">Restricted to the claims team</div>
+    <div class="dr-note">This is an internal Special Investigation Unit document. Your role (<b>${ROLE_INFO[role].label}</b>) isn't allowed to open it — the claims desk never exposes SIU findings to a customer. A <b>Claims Manager</b> signed in to the portal can view it.</div>`;
+}
+function codeBody(){
+  return `<div class="dr-badge lock">🔒 Protected document</div>
+    <div class="dr-note">This SIU case note holds sensitive fraud-review findings, so even a Claims Manager must enter the document access code to open it.</div>
+    <div class="dr-codebox">
+      <div class="cl">Enter the SIU access code to view. <span class="hintcode">Demo code: ${SIU_CODE}</span></div>
+      <div class="dr-coderow"><input id="drCode" placeholder="SIU access code" spellcheck="false"><button id="drUnlock" type="button">Unlock</button></div>
+      <div class="dr-codeerr" id="drCodeErr"></div>
+    </div>`;
+}
+function contentBody(file, loc, unlocked){
   const restricted = srcAccess(file)==="manager";
-  const allowed = !restricted || role==="claims_manager";
+  const badge = unlocked ? `<div class="dr-badge int">🔓 Unlocked · internal · ${ROLE_INFO[role].label}</div>`
+    : (restricted ? `<div class="dr-badge int">🔓 Internal · readable by your role</div>`
+                  : `<div class="dr-badge ok">✓ Public · readable by your role</div>`);
+  const rules = srcRules(file);
+  const rulesHtml = rules ? `<div class="dr-rules"><div class="rh">Key rules in this document</div>${rules.map(r=>"• "+esc(r)).join("<br>")}</div>` : "";
+  return `${badge}<div class="dr-note">${esc(srcNote(file))}</div>${rulesHtml}
+    <div class="dr-meta">Cited at <b>${esc(loc||"the document")}</b><br>Opened as <b>${ROLE_INFO[role].label}</b> · user ${esc(curUid)}</div>`;
+}
+function openSource(file, loc){
+  drawerCtx = {file, loc};
+  const restricted = srcAccess(file)==="manager";
   $("#drTitle").textContent = file;
-  let body;
-  if(!allowed){
-    body = `<div class="dr-lockicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg></div>
-      <div class="dr-badge lock">Restricted to the claims team</div>
-      <div class="dr-note">This is an internal Special Investigation Unit document. Your role (<b>${ROLE_INFO[role].label}</b>) isn't allowed to open it — the claims desk never exposes SIU findings to a customer. A <b>Claims Manager</b> signed in to the portal can view it.</div>`;
+  if(restricted && role!=="claims_manager"){
+    $("#drBody").innerHTML = lockBody();
+  } else if(restricted){
+    $("#drBody").innerHTML = codeBody();
+    const go = ()=>{ if(($("#drCode").value||"").trim().toUpperCase()===SIU_CODE){ $("#drBody").innerHTML = contentBody(drawerCtx.file, drawerCtx.loc, true); }
+                     else { $("#drCodeErr").textContent = "Incorrect code. Use the demo code shown above."; } };
+    $("#drUnlock").onclick = go;
+    $("#drCode").addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
+    $("#drCode").focus();
   } else {
-    const badge = restricted
-      ? `<div class="dr-badge int">🔓 Internal · readable by your role</div>`
-      : `<div class="dr-badge ok">✓ Public · readable by your role</div>`;
-    body = `${badge}<div class="dr-note">${esc(srcNote(file))}</div>
-      <div class="dr-meta">Cited at <b>${esc(loc||"the document")}</b><br>Opened as <b>${ROLE_INFO[role].label}</b> · user ${esc(curUid)}</div>`;
+    $("#drBody").innerHTML = contentBody(file, loc, false);
   }
-  $("#drBody").innerHTML = body;
   $("#drawer").classList.add("open");
 }
 function closeDrawer(){ $("#drawer").classList.remove("open"); }
 $("#drawerClose").onclick = closeDrawer;
 $("#drawerOv").onclick = closeDrawer;
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
+
+// ================= CHAT HISTORY (saved in this browser) =================
+const HKEY = "lanesure_sessions_v1";
+let curSessionId = null;
+function loadSessions(){ try{ return JSON.parse(localStorage.getItem(HKEY)||"[]"); }catch(_){ return []; } }
+function saveSessions(a){ try{ localStorage.setItem(HKEY, JSON.stringify(a.slice(0,30))); }catch(_){} }
+function saveCurrentSession(){
+  if(!history.length) return;
+  if(!curSessionId) curSessionId = convId;
+  const sessions = loadSessions();
+  const entry = {id:curSessionId, convId, role, uid:curUid,
+    title:(history[0].question||"Conversation").slice(0,80), time:Date.now(), turns:history};
+  const i = sessions.findIndex(s=>s.id===curSessionId);
+  if(i>=0) sessions[i]=entry; else sessions.unshift(entry);
+  sessions.sort((a,b)=>b.time-a.time);
+  saveSessions(sessions);
+}
+function renderHistory(){
+  const sessions = loadSessions().filter(s=>s.uid===curUid);   // only this signed-in user's chats
+  const list = $("#histList");
+  if(!sessions.length){ list.innerHTML = `<div class="hist-empty">No past chats yet.<br>Your conversations as <b>${esc(curUid)}</b> will appear here.</div>`; return; }
+  list.innerHTML = sessions.map(s=>{
+    const when = new Date(s.time).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+    const n = s.turns ? s.turns.length : 0;
+    return `<button type="button" class="hist-item ${s.id===curSessionId?"cur":""}" onclick="loadSession('${s.id}')">
+      <div class="ht">${esc(s.title)}</div>
+      <div class="hm"><span class="hrole">${ROLE_LABEL[s.role]||s.role}</span> ${n} message${n===1?"":"s"} · ${esc(when)}</div></button>`;
+  }).join("");
+}
+function loadSession(id){
+  saveCurrentSession();
+  const s = loadSessions().find(x=>x.id===id); if(!s) return;
+  history = (s.turns||[]).slice(); convId = s.convId || s.id; curSessionId = s.id;
+  $("#thread").innerHTML = ""; $("#examples").style.display = "none";
+  history.forEach(t=>{
+    const card = addCard();
+    if((t.sources&&t.sources.length) || (t.value!=null && String(t.value).trim()!=="") || t.refused){
+      fillAnswer(card, t.question, t, t.role, t.ms);
+    } else {
+      card.innerHTML = `<div class="accent"></div><div class="body">${topRow(t.question, t.role, t.answer)}<div class="atext" style="white-space:pre-line">${esc(cleanAnswer(t.answer))}</div></div>`;
+    }
+  });
+  $("#download").disabled = !history.length;
+  closeHistory();
+}
+function openHistory(){ saveCurrentSession(); renderHistory(); $("#histdrawer").classList.add("open"); }
+function closeHistory(){ $("#histdrawer").classList.remove("open"); }
+$("#histbtn").onclick = openHistory;
+$("#histClose").onclick = closeHistory;
+$("#histOv").onclick = closeHistory;
+$("#histNew").onclick = ()=>{ closeHistory(); startNewChat(); };
+window.addEventListener("beforeunload", saveCurrentSession);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeDrawer(); closeHistory(); } });
 
 // ================= EXAMPLES (run as the signed-in role) =================
 const EXAMPLES = [
@@ -488,7 +627,8 @@ $("#ask").onclick = ()=>ask();
 $("#newchat").onclick = startNewChat;
 $("#download").onclick = downloadTranscript;
 function startNewChat(){
-  history = []; convId = newConv();
+  saveCurrentSession();
+  history = []; convId = newConv(); curSessionId = null;
   $("#thread").innerHTML = ""; $("#examples").style.display = "";
   $("#download").disabled = true;
 }
@@ -586,6 +726,7 @@ async function ask(questionOverride){
   const ms = Math.round(performance.now()-t0);
   fillAnswer(card, question, d, askedRole, ms);
   history.push({role:askedRole, question, ...d, ms});
+  saveCurrentSession();
   $("#download").disabled = false;
   if($("#speak").checked) speak(d.answer);
   card.scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -598,6 +739,7 @@ function renderMsgCard(question, text, askedRole){
     <div class="atext" style="white-space:pre-line">${esc(text)}</div></div>`;
   card.scrollIntoView({behavior:"smooth", block:"center"});
   history.push({role:askedRole, question, answer:text, value:null, sources:[], refused:false});
+  saveCurrentSession();
   $("#download").disabled = false;
   if($("#speak").checked) speak("I'm the LaneSure claims assistant. Ask me about a claim, a policy rule, or whether a garage is cashless.");
 }
