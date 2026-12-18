@@ -153,9 +153,35 @@
   .srcs{margin-top:16px;border-top:1px solid var(--border);padding-top:13px}
   .srcs .h{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:9px;display:flex;align-items:center;gap:7px}
   .srcchip{display:inline-flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--border);
-           border-radius:9px;padding:7px 11px;margin:0 7px 7px 0;font-size:12.5px;color:var(--ink-2)}
+           border-radius:9px;padding:7px 11px;margin:0 7px 7px 0;font-size:12.5px;color:var(--ink-2);font-family:inherit;cursor:pointer;transition:.14s}
+  .srcchip:hover{background:var(--surface-3);border-color:var(--border-2);color:var(--ink)}
   .srcchip svg{color:var(--brand);flex:none}
   .srcchip .mono{color:var(--ink);font-weight:500}
+  .srcchip .arr{color:var(--faint);margin-left:1px}
+
+  /* ---------- source drawer ---------- */
+  .drawer{position:fixed;inset:0;z-index:60;display:none}
+  .drawer.open{display:block}
+  .drawer-ov{position:absolute;inset:0;background:rgba(16,24,40,.34);animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .drawer-panel{position:absolute;top:0;right:0;height:100%;width:min(440px,92vw);background:var(--surface);
+    box-shadow:-18px 0 44px rgba(16,24,40,.18);display:flex;flex-direction:column;animation:slideIn .26s cubic-bezier(.4,0,.2,1)}
+  @keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+  .drawer-head{display:flex;align-items:flex-start;gap:10px;padding:17px 20px;border-bottom:1px solid var(--border)}
+  .drawer-eyebrow{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+  .drawer-title{font-weight:600;font-size:13.5px;color:var(--ink);line-height:1.35;font-family:'JetBrains Mono',monospace;word-break:break-word}
+  .drawer-x{margin-left:auto;flex:none;border:1px solid var(--border);background:var(--surface-2);border-radius:9px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:14px;line-height:1}
+  .drawer-x:hover{color:var(--ink);background:var(--surface-3)}
+  .drawer-body{padding:18px 20px;overflow:auto}
+  .dr-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+  .dr-badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .dr-badge.int{background:var(--brand-soft);color:var(--brand-2);border:1px solid #cfe9e3}
+  .dr-badge.lock{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border)}
+  .dr-note{font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+  .dr-meta{margin-top:16px;border-top:1px solid var(--border);padding-top:13px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .dr-meta b{color:var(--ink-2);font-weight:600}
+  .dr-lockicon{width:46px;height:46px;border-radius:13px;background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);display:grid;place-items:center;margin-bottom:12px}
+
   .pipe-sum{margin-top:14px;border-top:1px dashed var(--border);padding-top:12px}
   .pipe-sum summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
   .pipe-sum summary::-webkit-details-marker{display:none}
@@ -178,7 +204,7 @@
 
   footer{max-width:1040px;margin:0 auto;padding:4px 24px 40px;color:var(--faint);font-size:12.5px;text-align:center}
   footer b{color:var(--muted);font-weight:600}
-  @media (max-width:620px){.hero h1{font-size:22px}.bar{padding:10px 16px}main{padding:22px 16px 48px}.toplinks{margin-left:0}.uc-text{display:none}}
+  @media (max-width:620px){.hero h1{font-size:22px}.bar{padding:10px 16px}main{padding:22px 16px 48px}.toplinks{margin-left:0}.uc-text{display:none}.drawer-panel{width:100%}}
 </style>
 </head>
 <body>
@@ -285,6 +311,20 @@
 <footer>
   <b>LaneSure General Insurance</b> is a fictional company · every record is synthetic · answers cite the deciding clause · the database is never modified.
 </footer>
+
+<div id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-ov" id="drawerOv"></div>
+  <aside class="drawer-panel" role="dialog" aria-label="Source document">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">Cited source</div>
+        <div class="drawer-title" id="drTitle">Document</div>
+      </div>
+      <button class="drawer-x" id="drawerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drBody"></div>
+  </aside>
+</div>
 </div>
 
 <script>
@@ -303,6 +343,21 @@ function newConv(){ return "web-"+Math.random().toString(36).slice(2,8); }
 function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function nowTime(){ return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// tidy up answer prose: strip stray markdown + scaffolding, and trim a cut-off tail
+function cleanAnswer(t){
+  if(t==null) return "";
+  t = String(t).replace(/[*_`]+/g,"");
+  t = t.replace(/^\s*(answer\s*\(plain english\)|final answer|answer|response)\s*:\s*/i,"");
+  t = t.replace(/\bclause referenced\s*:\s*/ig,"Clause: ");
+  t = t.replace(/\s+/g," ").trim();
+  if(t && !/[.!?)”"']$/.test(t)){            // looks truncated mid-sentence
+    let cut = -1;                            // last sentence end: punctuation then a space (ignores decimals like 12.1)
+    for(let i=0;i<t.length-1;i++){ if(/[.!?]/.test(t[i]) && /\s/.test(t[i+1])) cut=i; }
+    if(cut > 40) t = t.slice(0, cut+1).trim();
+  }
+  return t;
+}
 
 // ================= LOGIN (role is fixed for the session) =================
 $("#lrole").addEventListener("change", ()=>{ $("#luid").value = ROLE_INFO[$("#lrole").value].uid; });
@@ -335,6 +390,56 @@ function applyIdentity(r, uid){
   $("#ctxUid").textContent = curUid;
   $("#seeing").textContent = ROLE_INFO[r].note;
 }
+
+// ================= SOURCE DRAWER (role-gated document preview) =================
+// Only internal SIU material is restricted; everything else is readable by any role.
+function srcAccess(file){ return /siu|case[_ -]?note|case[_ -]?summ|investigation/i.test(file) ? "manager" : "all"; }
+const SOURCE_NOTES = {
+  "private_car_v5":"Current private-car policy wording (v5) — the latest depreciation schedule and the consumables cap.",
+  "private_car_v4":"Private-car policy wording (v4) — base own-damage cover, Schedule A depreciation, and settlement clause C8.",
+  "private_car_v3":"Private-car policy wording (v3) — applies to policies that began in the v3 period.",
+  "addon_covers":"Add-on covers wording — Nil Depreciation, Engine Protect and Consumables, with each add-on's limits.",
+  "motor_claims_manual":"Motor claims manual — process, the cashless garage network, labour rates, DigiLocker and grievance.",
+  "claims_desk_sop":"Claims-desk SOP — update cadence, approval authority and escalation rules.",
+  "labour_rate":"Labour rate card — base rate per operation × the garage's city-tier multiplier.",
+  "rate_tables":"Depreciation rate tables — the percentage by material and age.",
+  "rate_card_addendum":"Rate-card addendum — revised depreciation rates effective 1 January 2027.",
+  "garage":"Network garage register — a garage's cashless status on a given date, as amended by bulletins.",
+  "grievance":"Grievance redressal policy — how a complaint is escalated and the grievance cell's contact.",
+  "circular":"Operational circular — the in-force value is set by the latest circular in the chain.",
+  "bulletin":"Operations bulletin — a dated change to the garage network.",
+  "siu":"Special Investigation Unit case note — internal fraud-review findings on a claim.",
+};
+function srcNote(file){
+  const f = file.toLowerCase();
+  for(const k in SOURCE_NOTES){ if(f.includes(k)) return SOURCE_NOTES[k]; }
+  if(/\.xlsx$/i.test(file)) return "Reference rate table used in the calculation.";
+  if(/\.docx$/i.test(file)) return "Internal procedure document cited for this answer.";
+  return "LaneSure source document cited for this answer.";
+}
+function openSource(file, loc){
+  const restricted = srcAccess(file)==="manager";
+  const allowed = !restricted || role==="claims_manager";
+  $("#drTitle").textContent = file;
+  let body;
+  if(!allowed){
+    body = `<div class="dr-lockicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg></div>
+      <div class="dr-badge lock">Restricted to the claims team</div>
+      <div class="dr-note">This is an internal Special Investigation Unit document. Your role (<b>${ROLE_INFO[role].label}</b>) isn't allowed to open it — the claims desk never exposes SIU findings to a customer. A <b>Claims Manager</b> signed in to the portal can view it.</div>`;
+  } else {
+    const badge = restricted
+      ? `<div class="dr-badge int">🔓 Internal · readable by your role</div>`
+      : `<div class="dr-badge ok">✓ Public · readable by your role</div>`;
+    body = `${badge}<div class="dr-note">${esc(srcNote(file))}</div>
+      <div class="dr-meta">Cited at <b>${esc(loc||"the document")}</b><br>Opened as <b>${ROLE_INFO[role].label}</b> · user ${esc(curUid)}</div>`;
+  }
+  $("#drBody").innerHTML = body;
+  $("#drawer").classList.add("open");
+}
+function closeDrawer(){ $("#drawer").classList.remove("open"); }
+$("#drawerClose").onclick = closeDrawer;
+$("#drawerOv").onclick = closeDrawer;
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
 
 // ================= EXAMPLES (run as the signed-in role) =================
 const EXAMPLES = [
@@ -514,19 +619,20 @@ function fillAnswer(card, question, d, askedRole, ms){
   if(d.value!==null && d.value!==undefined && String(d.value).trim()!=="")
     badges += `<span class="badge val">Answer · ${esc(String(d.value))}</span>`;
   if(ms!=null) badges += `<span class="badge lat">⚡ ${ms} ms</span>`;
+  const ans = cleanAnswer(d.answer) || "(no answer)";
   const srcs = (d.sources||[]).map(s=>{
     const parts = String(s).split(",");
-    const file = esc(parts[0].trim());
-    const loc = esc(parts.slice(1).join(",").trim());
-    return `<span class="srcchip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <span class="mono">${file}</span>${loc?` · ${loc}`:""}</span>`;
+    const file = parts[0].trim();
+    const loc = parts.slice(1).join(",").trim();
+    return `<button type="button" class="srcchip" onclick='openSource(${JSON.stringify(file)}, ${JSON.stringify(loc)})'><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span class="mono">${esc(file)}</span>${loc?` · ${esc(loc)}`:""}<svg class="arr" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   }).join("");
-  const copyVal = `Q: ${question}\nA: ${d.answer||""}`+(d.value!=null?`\nAnswer: ${d.value}`:"")+((d.sources||[]).length?`\nSources: ${(d.sources||[]).join("; ")}`:"");
+  const copyVal = `Q: ${question}\nA: ${ans}`+(d.value!=null?`\nAnswer: ${d.value}`:"")+((d.sources||[]).length?`\nSources: ${(d.sources||[]).join("; ")}`:"");
   const pipeSum = `<details class="pipe-sum"><summary>⚙ How this was answered</summary><ol>${STEPS.map(s=>`<li>${s.t.replace(/&amp;/g,"&")}</li>`).join("")}</ol></details>`;
   card.innerHTML = `<div class="accent"></div><div class="body">
     ${topRow(question, askedRole, copyVal)}
     ${badges?`<div class="badges">${badges}</div>`:""}
-    <div class="atext">${esc(d.answer||"(no answer)")}</div>
+    <div class="atext">${esc(ans)}</div>
     ${srcs?`<div class="srcs"><div class="h"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Sources — cited to the clause</div>${srcs}</div>`:""}
     ${pipeSum}</div>`;
 }
@@ -541,7 +647,7 @@ function downloadTranscript(){
   if(!history.length) return;
   let out = "LaneSure Claims Copilot — session transcript\n"+new Date().toString()+"\n\n";
   history.forEach((h,i)=>{
-    out += `#${i+1}  [${ROLE_LABEL[h.role]||h.role}]\nQ: ${h.question}\nA: ${h.answer||""}\n`;
+    out += `#${i+1}  [${ROLE_LABEL[h.role]||h.role}]\nQ: ${h.question}\nA: ${cleanAnswer(h.answer)}\n`;
     if(h.value!=null && String(h.value).trim()!=="") out += `Answer: ${h.value}\n`;
     if(h.refused) out += `(declined)\n`;
     if((h.sources||[]).length) out += `Sources: ${(h.sources||[]).join("; ")}\n`;
@@ -554,6 +660,7 @@ function downloadTranscript(){
 
 // ================= VOICE =================
 function speak(text){
+  text = cleanAnswer(text);
   if(!window.speechSynthesis||!text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/₹/g," rupees ").replace(/CL-/g,"claim "));
