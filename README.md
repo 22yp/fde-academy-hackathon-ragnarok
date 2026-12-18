@@ -5,10 +5,8 @@
 A role-aware assistant for LaneSure's motor claims desk. Customers and staff ask in plain words; it answers from LaneSure's documents and its read-only claims database, **names the clause that decides every answer**, masks private data, and declines what it must.
 
 | | |
-|---|---|
-| Live assistant | **[https://YOUR-URL/ ← voice UI, and https://YOUR-URL/docs to try `/ask`]** |
-| Video walkthrough | **[link, 8 to 10 minutes — see hackathon/VIDEO.md]** |
-| Team | Siddhesh Kulkarni ([@kulkarnisiddhesh2626](https://github.com/kulkarnisiddhesh2626)) — solo |
+| Live assistant | **https://lanesure-claims-fde-academy-hackathon.onrender.com/** (voice UI) · add **/docs** to try `/ask` |
+| Team | Siddhesh Kulkarni ([@kulkarnisiddhesh2626](https://github.com/kulkarnisiddhesh2626)) · Yashika Puri ([@22yp](https://github.com/22yp)) |
 
 ## What it does
 
