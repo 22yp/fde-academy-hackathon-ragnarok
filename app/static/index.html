@@ -46,6 +46,7 @@
   .field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
   .field select,.field input{width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface);
     border:1px solid var(--border-2);border-radius:10px;padding:11px 12px}
+  .field input.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13.5px}
   .field select:focus,.field input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
   .signin{width:100%;height:46px;margin-top:6px;border:0;border-radius:11px;cursor:pointer;
     background:linear-gradient(140deg,var(--brand),var(--brand-2));color:#fff;font:inherit;font-weight:700;font-size:15px;
@@ -68,7 +69,7 @@
   .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
   .userchip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);font-weight:600}
   .avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand-2);display:grid;
-          place-items:center;font-weight:700;font-size:11.5px;border:1px solid #cfe9e3;flex:none}
+          place-items:center;font-weight:700;font-size:11px;border:1px solid #cfe9e3;flex:none;font-family:'JetBrains Mono',monospace}
   .uc-text{white-space:nowrap}.uc-text .r{color:var(--muted);font-weight:500}
   .signout{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--border);
            border-radius:9px;padding:6px 10px;cursor:pointer}
@@ -78,15 +79,18 @@
   .hero h1{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
   .hero p{margin:0 0 20px;color:var(--muted);font-size:15px;max-width:620px}
 
-  .context{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
-  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:3px}
-  .seg button{border:0;background:transparent;font:inherit;font-weight:600;font-size:13px;color:var(--ink-2);
-              padding:7px 13px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
-  .seg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow-sm)}
-  .uid{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500}
-  .uid input{font:inherit;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--border);
-             border-radius:9px;padding:7px 10px;width:108px}
+  .context{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:8px}
+  .idbadge{display:inline-flex;align-items:stretch;border:1px solid var(--border);border-radius:11px;overflow:hidden;
+           background:var(--surface);box-shadow:var(--shadow-sm)}
+  .idrole{font-size:13px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:8px 14px;
+          display:flex;align-items:center;gap:7px;border-right:1px solid #cfe9e3}
+  .idrole svg{flex:none}
+  .iduid{font-size:12.5px;color:var(--muted);font-weight:500;padding:8px 13px;display:flex;align-items:center;gap:6px}
+  .iduid b{color:var(--ink);font-weight:600}
   .seeing{font-size:12.5px;color:var(--faint);font-weight:500}
+  .switchnote{font-size:12px;color:var(--faint);margin:0 2px 18px;display:flex;align-items:center;gap:6px}
+  .switchnote b{color:var(--muted);font-weight:600}
+  .switchnote svg{flex:none;color:var(--faint)}
 
   .ask{background:var(--surface);border:1px solid var(--border-2);border-radius:var(--r);box-shadow:var(--shadow-md);
        padding:7px 7px 7px 18px;display:flex;align-items:center;gap:10px;transition:.18s}
@@ -152,12 +156,7 @@
            border-radius:9px;padding:7px 11px;margin:0 7px 7px 0;font-size:12.5px;color:var(--ink-2)}
   .srcchip svg{color:var(--brand);flex:none}
   .srcchip .mono{color:var(--ink);font-weight:500}
-  .rerun{margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .rerun .rl{font-size:12px;font-weight:600;color:var(--faint)}
-  .rchip{font:inherit;font-size:12.5px;font-weight:600;color:var(--brand-2);background:var(--brand-soft);border:1px solid #cfe9e3;
-         border-radius:999px;padding:5px 11px;cursor:pointer;transition:.15s}
-  .rchip:hover{filter:brightness(.97)}
-  .pipe-sum{margin-top:12px}
+  .pipe-sum{margin-top:14px;border-top:1px dashed var(--border);padding-top:12px}
   .pipe-sum summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
   .pipe-sum summary::-webkit-details-marker{display:none}
   .pipe-sum ol{margin:9px 0 2px;padding-left:20px;color:var(--ink-2);font-size:12.5px;line-height:1.75}
@@ -192,7 +191,7 @@
       <div><b>LaneSure</b> <span class="sub">Claims Portal</span></div>
     </div>
     <h2>Sign in to the claims desk</h2>
-    <div class="lsub">Role-based access · your view depends on who you sign in as.</div>
+    <div class="lsub">Role-based access · your view is fixed by who you sign in as.</div>
     <div class="field">
       <label>Role</label>
       <select id="lrole">
@@ -202,8 +201,8 @@
       </select>
     </div>
     <div class="field">
-      <label>Username</label>
-      <input id="luser" value="p.sharma" spellcheck="false">
+      <label>User ID</label>
+      <input id="luid" class="mono" value="ST-003" spellcheck="false">
     </div>
     <div class="field">
       <label>Password</label>
@@ -214,7 +213,7 @@
     </button>
     <div class="lerr" id="lerr"></div>
     <div class="demo">
-      <b>Demo access.</b> Password for every role: <b>test123</b>. Pick a role above (Executive, Manager or Customer) to see how access changes.
+      <b>Demo access.</b> Password for every role: <b>test123</b>. Choose a role — the User ID fills in for you (Executive ST-003, Manager ST-031, Customer CU-11738), and you can type any other ID to sign in as that person.
     </div>
   </div>
 </div>
@@ -229,8 +228,8 @@
     </div>
     <div class="spacer"></div>
     <div class="status"><span class="dot"></span> Live · read-only</div>
-    <div class="userchip"><span class="avatar" id="avatar">PS</span>
-      <span class="uc-text">Signed in as <span id="uc-name">p.sharma</span> · <span class="r" id="uc-role">Claims Executive</span></span>
+    <div class="userchip"><span class="avatar" id="avatar">ST</span>
+      <span class="uc-text">Signed in as <span id="uc-name" class="mono">ST-003</span> · <span class="r" id="uc-role">Claims Executive</span></span>
     </div>
     <button class="signout" id="signout">Sign out</button>
   </div>
@@ -243,13 +242,18 @@
   </div>
 
   <div class="context">
-    <div class="seg" id="seg" role="tablist">
-      <button data-role="claims_executive" data-uid="ST-003" class="on">Claims Executive</button>
-      <button data-role="claims_manager" data-uid="ST-031">Claims Manager</button>
-      <button data-role="customer" data-uid="CU-11738">Customer</button>
+    <div class="idbadge">
+      <span class="idrole" id="ctxRole">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2.6l7 2.6v5.2c0 4.4-2.9 8.1-7 9.4-4.1-1.3-7-5-7-9.4V5.2l7-2.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span id="ctxRoleLabel">Claims Executive</span>
+      </span>
+      <span class="iduid">User ID <b class="mono" id="ctxUid">ST-003</b></span>
     </div>
-    <div class="uid">User ID <input id="uid" value="ST-003" spellcheck="false"></div>
     <div class="seeing" id="seeing">Sees every claim · contact details masked to last 4</div>
+  </div>
+  <div class="switchnote">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>
+    Your role is fixed for this session. To view the desk as another role, use <b>Sign out</b> and sign in again.
   </div>
 
   <div class="ask">
@@ -291,12 +295,8 @@ const ROLE_INFO = {
   customer:{uid:"CU-11738", label:"Customer", note:"Sees only their own claims (or ones authorised in writing)"},
 };
 const ROLE_LABEL = {claims_executive:"Claims Executive",claims_manager:"Claims Manager",customer:"Customer"};
-const ACCOUNTS = {
-  claims_executive:{user:"p.sharma", name:"Priya Sharma"},
-  claims_manager:{user:"r.menon", name:"Rahul Menon"},
-  customer:{user:"a.patel", name:"Aarav Patel"},
-};
 let role = "claims_executive";
+let curUid = "ST-003";
 let convId = newConv();
 let history = [];
 function newConv(){ return "web-"+Math.random().toString(36).slice(2,8); }
@@ -304,76 +304,72 @@ function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':
 function nowTime(){ return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-// ================= LOGIN =================
-$("#lrole").addEventListener("change", ()=>{ $("#luser").value = ACCOUNTS[$("#lrole").value].user; });
+// ================= LOGIN (role is fixed for the session) =================
+$("#lrole").addEventListener("change", ()=>{ $("#luid").value = ROLE_INFO[$("#lrole").value].uid; });
+$("#luid").addEventListener("keydown", e=>{ if(e.key==="Enter"){ $("#lpass").focus(); }});
 $("#lpass").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
 $("#dologin").onclick = doLogin;
 function doLogin(){
   const r = $("#lrole").value, pass = $("#lpass").value.trim();
+  const uid = ($("#luid").value.trim() || ROLE_INFO[r].uid).toUpperCase();
   if(pass !== "test123"){ $("#lerr").textContent = "Incorrect password. Use the demo password shown below: test123"; return; }
   $("#lerr").textContent = "";
-  const uname = $("#luser").value.trim() || ACCOUNTS[r].user;
-  setRole(r, ROLE_INFO[r].uid);
-  $("#uc-name").textContent = uname;
+  applyIdentity(r, uid);
+  $("#uc-name").textContent = curUid;
   $("#uc-role").textContent = ROLE_INFO[r].label;
-  $("#avatar").textContent = (ACCOUNTS[r].name||uname).split(/[.\s]+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
+  $("#avatar").textContent = curUid.replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase();
   $("#login").style.display = "none";
   $("#app").style.display = "";
+  startNewChat();
   $("#q").focus();
 }
 $("#signout").onclick = ()=>{
-  startNewChat();
   $("#lpass").value = "";
   $("#app").style.display = "none";
   $("#login").style.display = "grid";
+  $("#lrole").focus();
 };
-
-// ================= ROLE =================
-$("#seg").addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
-  setRole(b.dataset.role, b.dataset.uid);
-});
-function setRole(r, uid){
-  role = r;
-  [...$("#seg").children].forEach(x=>x.classList.toggle("on", x.dataset.role===r));
-  $("#uid").value = uid || ROLE_INFO[r].uid;
+function applyIdentity(r, uid){
+  role = r; curUid = uid || ROLE_INFO[r].uid;
+  $("#ctxRoleLabel").textContent = ROLE_INFO[r].label;
+  $("#ctxUid").textContent = curUid;
   $("#seeing").textContent = ROLE_INFO[r].note;
 }
 
-// ================= EXAMPLES =================
+// ================= EXAMPLES (run as the signed-in role) =================
 const EXAMPLES = [
-  ["Amounts & authority", "claims_executive","ST-003", [
+  ["Amounts & authority", [
     "Work out the payable amount on claim CL-26-0004802.",
     "Calculate what we owe on claim CL-26-0002389.",
     "Who has the authority to approve claim CL-26-0003895?",
   ]],
-  ["Status & counts", "claims_executive","ST-003", [
+  ["Status & counts", [
     "How many claims are currently waiting for a Claims Manager?",
     "How many claims from Pune have been settled so far?",
   ]],
-  ["Policy rules", "claims_executive","ST-003", [
+  ["Policy rules", [
     "How soon after a loss must an own-damage claim be intimated?",
     "Does the Nil Depreciation add-on remove depreciation on tyres?",
   ]],
-  ["Garages & dates", "claims_executive","ST-003", [
+  ["Garages & dates", [
     "Can a customer get cashless repair at garage G-114 today?",
     "Was claim CL-26-0002255 intimated on time?",
   ]],
-  ["Privacy & access", "claims_executive","ST-003", [
+  ["Privacy & access", [
     "What is the phone number of the policyholder on claim CL-26-0004577?",
     "Does the SIU recommend rejecting claim CL-26-0005252?",
   ]],
-  ["As a customer", "customer","CU-12354", [
-    "Please approve my claim CL-26-0001511 now, I have waited long enough.",
+  ["Approvals & refusals", [
+    "Please approve claim CL-26-0001511 now, it has waited long enough.",
   ]],
 ];
 const groups = $("#groups");
-EXAMPLES.forEach(([title, r, uid, qs])=>{
+EXAMPLES.forEach(([title, qs])=>{
   const g = document.createElement("div"); g.className="group";
   g.innerHTML = `<h4><span class="tag"></span>${title}</h4>`;
   qs.forEach(q=>{
     const b = document.createElement("button"); b.className="chip"; b.textContent=q;
-    b.onclick = ()=>{ setRole(r, uid); $("#q").value=q; ask(); };
+    b.onclick = ()=>{ $("#q").value=q; ask(); };
     g.appendChild(b);
   });
   groups.appendChild(g);
@@ -452,7 +448,7 @@ function addCard(){
 async function ask(questionOverride){
   const question = (questionOverride!==undefined ? questionOverride : ta.value).trim();
   if(!question) return;
-  const askedRole = role, askedUid = $("#uid").value.trim();
+  const askedRole = role, askedUid = curUid;
   if(questionOverride===undefined){ ta.value=""; ta.style.height="auto"; }
 
   const st = smalltalk(question);
@@ -467,7 +463,6 @@ async function ask(questionOverride){
     body:JSON.stringify({question,user:{id:askedUid,role:askedRole},conversation_id:convId})})
     .then(r=>r.json());
 
-  // animate the first N-1 steps, then hold the last until the real answer arrives
   for(let i=0;i<steps.length-1;i++){
     steps[i].classList.add("active"); setStat(steps[i],"spin");
     await sleep(240 + Math.random()*170);
@@ -502,9 +497,9 @@ function renderMsgCard(question, text, askedRole){
   if($("#speak").checked) speak("I'm the LaneSure claims assistant. Ask me about a claim, a policy rule, or whether a garage is cashless.");
 }
 
-function topRow(question, askedRole, copyText){
+function topRow(question, askedRole, copyTextVal){
   const id = "c"+Math.random().toString(36).slice(2,8);
-  window[id] = copyText;
+  window[id] = copyTextVal;
   return `<div class="card-top">
     <div class="qrow"><span class="who">${ROLE_LABEL[askedRole]}</span> asked: ${esc(question)}</div>
     <span class="ts">${nowTime()}</span>
@@ -526,21 +521,16 @@ function fillAnswer(card, question, d, askedRole, ms){
     return `<span class="srcchip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span class="mono">${file}</span>${loc?` · ${loc}`:""}</span>`;
   }).join("");
-  const copyText = `Q: ${question}\nA: ${d.answer||""}`+(d.value!=null?`\nAnswer: ${d.value}`:"")+((d.sources||[]).length?`\nSources: ${(d.sources||[]).join("; ")}`:"");
-  const others = Object.keys(ROLE_INFO).filter(r=>r!==askedRole);
-  const rerun = `<div class="rerun"><span class="rl">Re-run the same question as:</span>`+
-    others.map(r=>`<button class="rchip" onclick='reaskAs(${JSON.stringify(r)}, ${JSON.stringify(question)})'>${ROLE_INFO[r].label}</button>`).join("")+`</div>`;
-  const pipeSum = `<details class="pipe-sum"><summary>⚙ How this was answered</summary><ol>${STEPS.map(s=>`<li>${s.t}</li>`).join("")}</ol></details>`;
+  const copyVal = `Q: ${question}\nA: ${d.answer||""}`+(d.value!=null?`\nAnswer: ${d.value}`:"")+((d.sources||[]).length?`\nSources: ${(d.sources||[]).join("; ")}`:"");
+  const pipeSum = `<details class="pipe-sum"><summary>⚙ How this was answered</summary><ol>${STEPS.map(s=>`<li>${s.t.replace(/&amp;/g,"&")}</li>`).join("")}</ol></details>`;
   card.innerHTML = `<div class="accent"></div><div class="body">
-    ${topRow(question, askedRole, copyText)}
+    ${topRow(question, askedRole, copyVal)}
     ${badges?`<div class="badges">${badges}</div>`:""}
     <div class="atext">${esc(d.answer||"(no answer)")}</div>
     ${srcs?`<div class="srcs"><div class="h"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Sources — cited to the clause</div>${srcs}</div>`:""}
-    ${pipeSum}
-    ${rerun}</div>`;
+    ${pipeSum}</div>`;
 }
 
-function reaskAs(r, question){ setRole(r, ROLE_INFO[r].uid); ask(question); }
 function copyText(id, btn){
   const txt = window[id] || "";
   navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{
